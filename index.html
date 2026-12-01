@@ -275,10 +275,11 @@ if(E&&E.n.length)ex.push(["ERTE",E.n.map(o=>o+(E.v.includes(o)?" (voluntario)":"
 const b=OPS.filter(o=>isBaja(o));if(b.length)ex.push(["Baja",lst(b)]);
 const ap=OPS.filter(o=>isAP(o));if(ap.length)ex.push(["Asuntos propios",lst(ap)]);
 const fh=OPS.filter(o=>falt(o).length).map(o=>o+" ("+falt(o).map(f=>f.h+" h "+f.m.toLowerCase()).join(", ")+")");if(fh.length)ex.push(["Faltan horas",fh.join(", ")]);
-return{title:S.ilu?"ILUNION":(S.area||"Mi equipo"),date:cap(fl(S.date)),turn:S.shift==="M"?"Turno de mañana":"Turno de tarde",H,rows,miss,apo,ex}}
+const pp=[],ix={};rows.forEach(r=>{if(ix[r.n]===undefined){ix[r.n]=pp.length;pp.push({n:r.n,it:[]})}pp[ix[r.n]].it.push(r)});pp.forEach(q=>q.it.sort((a,b)=>(a.h||"").localeCompare(b.h||"")));
+return{title:S.ilu?"ILUNION":(S.area||"Mi equipo"),date:cap(fl(S.date)),turn:S.shift==="M"?"Turno de mañana":"Turno de tarde",H,rows,pp,miss,apo,ex}}
 function msg(){const d=planData(),L="━━━━━━━━━━━━━━━";
 let s=`📋 *PLANNING · ${d.title.toUpperCase()}*\n🗓️ ${d.date}\n${S.shift==="M"?"☀️":"🌙"} ${d.turn} (${d.H[0]}–${d.H[2]})\n${L}\n`;
-d.rows.forEach(r=>{s+=`▪️ *${r.n}* → ${r.p}${r.h?` _(${r.h})_`:""}\n`});
+d.pp.forEach(q=>{s+=`▪️ *${q.n}* → ${q.it.map(r=>r.p+(r.h?` _(${r.h})_`:"")).join(" · ")}\n`});
 if(d.apo.length)s+=`\n🤝 *Apoyo:* ${lst(d.apo)}\n`;
 if(d.miss.length)s+=`\n⚠️ *Sin cubrir:* ${lst(d.miss)}\n`;
 if(d.ex.length){s+=`${L}\n`;const em={"ERTE":"🔄","Baja":"🏥","Asuntos propios":"📅","Faltan horas":"⏰"};d.ex.forEach(([k,v])=>{s+=`${em[k]||"•"} *${k}:* ${v}\n`})}
@@ -287,7 +288,7 @@ function planCanvas(){const d=planData(),W=1080,P=64,F='Manrope,-apple-system,"S
 const fnt=(w,z)=>`${w} ${z}px ${F}`,fit=(t,mw)=>{if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+"…").width>mw)t=t.slice(0,-1);return t+"…"};
 const wrap=(t,mw)=>{const ws=t.split(" "),out=[];let l="";ws.forEach(w=>{const k=l?l+" "+w:w;if(x.measureText(k).width>mw&&l){out.push(l);l=w}else l=k});if(l)out.push(l);return out};
 const RH=112,HD=330;x.font=fnt(500,30);const exL=d.ex.map(([k,v])=>[k,wrap(v,W-2*P-60)]),apL=d.apo.length?wrap(lst(d.apo),W-2*P-60):[],msL=d.miss.length?wrap(lst(d.miss),W-2*P-60):[];
-const blk=a=>a.length?100+a.length*42:0;let Hh=HD+40+d.rows.length*RH+40+blk(apL)+blk(msL)+exL.reduce((n,[,l])=>n+blk(l),0)+110;
+const blk=a=>a.length?100+a.length*42:0;const rh=q=>q.it.length>1?Math.max(RH,44+q.it.length*64):RH,RT=d.pp.reduce((n,q)=>n+rh(q),0);let Hh=HD+40+RT+40+blk(apL)+blk(msL)+exL.reduce((n,[,l])=>n+blk(l),0)+110;
 c.width=W;c.height=Hh;
 const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
 x.fillStyle="#edf0f6";x.fillRect(0,0,W,Hh);
@@ -298,14 +299,17 @@ x.fillStyle="#fff";x.font=fnt(800,34);x.textBaseline="middle";x.fillText(fit(d.t
 x.font=fnt(800,58);x.textBaseline="alphabetic";x.fillText("Planning del día",P,P+170);
 x.font=fnt(600,32);x.fillStyle="rgba(255,255,255,.85)";x.fillText(d.date,P,P+222);
 const tt=`${d.turn} · ${d.H[0]}–${d.H[2]}`;x.font=fnt(800,28);const tw=x.measureText(tt).width+44;x.fillStyle="#f0b72f";rr(W-P-tw,P+14,tw,46,23);x.fill();x.fillStyle="#2a2000";x.textBaseline="middle";x.fillText(tt,W-P-tw+22,P+38);
-let y=HD+40;x.fillStyle="#fff";rr(P-16,y-16,W-2*P+32,d.rows.length*RH+32,28);x.fill();
-d.rows.forEach((r,i)=>{const cy=y+RH/2,hu=hue(r.n);
+let y=HD+40;x.fillStyle="#fff";rr(P-16,y-16,W-2*P+32,RT+32,28);x.fill();
+d.pp.forEach((q,i)=>{const H0=rh(q),cy=y+H0/2,hu=hue(q.n),many=q.it.length>1;
 if(i)(x.fillStyle="#dde3ee",x.fillRect(P+100,y,W-2*P-100,2));
-x.fillStyle=`hsl(${hu} 55% 90%)`;x.beginPath();x.arc(P+38,cy,38,0,7);x.fill();x.fillStyle=`hsl(${hu} 45% 28%)`;x.font=fnt(800,28);x.textAlign="center";x.textBaseline="middle";x.fillText(ini(r.n),P+38,cy+1);x.textAlign="left";
-x.font=fnt(800,26);const pw=Math.min(x.measureText(r.p).width+40,520);
-x.fillStyle="#0e1a33";x.font=fnt(800,38);x.fillText(fit(r.n,W-2*P-110-pw-30),P+100,r.h?cy-16:cy);
-if(r.h){x.fillStyle="#5a6884";x.font=fnt(600,27);x.fillText(r.h+" h",P+100,cy+24)}
-x.fillStyle=r.k?"#dff2e6":"#e2e8fb";rr(W-P-pw,cy-26,pw,52,26);x.fill();x.fillStyle=r.k?"#146c38":"#24409a";x.font=fnt(800,26);x.fillText(fit(r.p,pw-40),W-P-pw+20,cy+1);y+=RH});
+x.fillStyle=`hsl(${hu} 55% 90%)`;x.beginPath();x.arc(P+38,cy,38,0,7);x.fill();x.fillStyle=`hsl(${hu} 45% 28%)`;x.font=fnt(800,28);x.textAlign="center";x.textBaseline="middle";x.fillText(ini(q.n),P+38,cy+1);x.textAlign="left";
+const lab=r=>many&&r.h?r.p+" · "+r.h:r.p;x.font=fnt(800,26);const pw=Math.min(Math.max(...q.it.map(r=>x.measureText(lab(r)).width))+40,560);
+const sub=many?q.it.length+" puestos":q.it[0].h?q.it[0].h+" h":"";
+x.fillStyle="#0e1a33";x.font=fnt(800,38);x.fillText(fit(q.n,W-2*P-110-pw-30),P+100,sub?cy-16:cy);
+if(sub){x.fillStyle="#5a6884";x.font=fnt(600,27);x.fillText(sub,P+100,cy+24)}
+const n=q.it.length,top=cy-(n*64-12)/2;
+q.it.forEach((r,k)=>{const py=top+k*64;x.font=fnt(800,26);const w=Math.min(x.measureText(lab(r)).width+40,pw);x.fillStyle=r.k?"#dff2e6":"#e2e8fb";rr(W-P-w,py,w,52,26);x.fill();x.fillStyle=r.k?"#146c38":"#24409a";x.fillText(fit(lab(r),w-40),W-P-w+20,py+27)});
+y+=H0});
 y+=40;x.textBaseline="alphabetic";
 const sec=(lab,lines,col,bg)=>{if(!lines.length)return;const h=80+lines.length*42;x.fillStyle=bg;rr(P-16,y,W-2*P+32,h,24);x.fill();x.fillStyle=col;x.font=fnt(800,24);x.fillText(lab.toUpperCase(),P+14,y+44);x.fillStyle="#0e1a33";x.font=fnt(500,30);lines.forEach((l,i)=>x.fillText(l,P+14,y+92+i*42));y+=h+20};
 sec("Apoyo",apL,"#146c38","#dff2e6");sec("Sin cubrir",msL,"#b42318","#fde5e2");exL.forEach(([k,l])=>sec(k,l,"#9a4d00","#fff0d2"));
