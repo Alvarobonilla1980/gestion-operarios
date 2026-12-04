@@ -160,8 +160,13 @@ main.wzm{padding-bottom:20px}
 .cq.cqa th,.cq.cqa td{min-width:0;padding:7px 2px;font-size:11.5px;font-weight:800}
 .cq.cqa th.nm{min-width:0;max-width:none;width:96px;padding:6px 8px}
 .cq.cqa td.ab>span{display:block;border-radius:8px;padding:5px 1px}
-.cq.cqa td.er,.cq.cqa td.wa,.cq.cqa td.ok,.cq.cqa td.tu{background:none}
-.cq.cqa td.er>span{background:var(--ers);color:var(--er)}.cq.cqa td.wa>span{background:var(--was);color:var(--wa)}.cq.cqa td.ok>span{background:var(--oks);color:var(--ok)}.cq.cqa td.tu>span{background:var(--sf2);color:var(--mu);font-weight:700}
+.cq.cqa td.er,.cq.cqa td.wa,.cq.cqa td.ok,.cq.cqa td.ot{background:none}
+.cq.cqa td.er>span{background:var(--ers);color:var(--er)}.cq.cqa td.wa>span{background:var(--was);color:var(--wa)}.cq.cqa td.ok>span{background:var(--oks);color:var(--ok)}.cq.cqa td.ot>span{background:var(--sf2);color:var(--mu);font-weight:700}
+.cq.cqa thead th button{display:block;width:100%;border-radius:10px;padding:2px 0;color:inherit;text-align:center}
+.cq.cqa thead th button:active{background:var(--sf2)}
+.cq.cqa thead th .dt{display:block;margin-top:3px;font-size:9.5px;font-weight:800;border-radius:6px;padding:2px 0}
+.cq.cqa thead th .dt.f{background:var(--sf2);color:var(--mu)}.cq.cqa thead th .dt.e{background:var(--was);color:var(--wa)}
+.cq.cqa td.fx{color:var(--mu);font-size:10.5px;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--sf2) 6px 12px)}
 </style>
 <div id="hd"></div>
 <main id="main"></main>
@@ -447,6 +452,10 @@ function cuadOps(){const ds=weekDays();return[...TEAM_(),...Object.keys(S.ops).f
 const TEAM_=()=>[...BASE,...S.extra];
 const dmy=d=>new Date(d+"T12:00:00Z").toLocaleDateString("es-ES",{day:"numeric",month:"short",timeZone:"UTC"}).replace(".","");
 const absOf=(o,d)=>isBaja(o,d)?"baja":inE(o,d)?(S.ertes[d].v.includes(o)?"ertev":"erte"):isAP(o,d)?"ap":"";
+const isOff=d=>!working(d);
+const cuadDays=()=>{const ds=weekDays();return ds.filter((d,i)=>i<5||working(d)||CW7)};
+const teamE=d=>{const L=cuadOps().filter(o=>!S.ops[o].guest&&!isBaja(o,d)&&!isAP(o,d));return L.length>0&&L.every(o=>inE(o,d))};
+let CW7=false,CD={};
 const ABS={baja:["Baja","er","Baja"],erte:["ERTE","wa","ERTE"],ertev:["ERTE vol.","wa","ERTE v"],ap:["Asuntos propios","ok","AP"]};
 function setBajaDay(o,d,on){const c=S.ops[o];let L=[];(c.bajas||[]).forEach(b=>{if(d>=b.from&&(!b.to||d<=b.to)&&!on){if(b.from<d)L.push({from:b.from,to:addD(d,-1)});if(!b.to||b.to>d)L.push({from:addD(d,1),to:b.to})}else L.push({...b})});
 if(on&&!L.some(b=>d>=b.from&&(!b.to||d<=b.to)))L.push({from:d,to:d});L.sort((a,b)=>a.from<b.from?-1:1);const M=[];L.forEach(b=>{const p=M[M.length-1];if(p&&p.to&&addD(p.to,1)>=b.from){if(!b.to||b.to>p.to)p.to=b.to}else M.push(b)});c.bajas=M}
@@ -458,25 +467,29 @@ const opt=(k,l,ic2,cls)=>`<button class="li" data-a="cstSet" data-v="${k}">${ic(
 return`<div class="seg"><button class="${CST.w?"":"on"}" data-a="cstW" data-v="0">Solo ${fs(d)}</button><button class="${CST.w?"on":""}" data-a="cstW" data-v="1">Toda la semana</button></div>${CST.w?`<p class="hint" style="margin:0">${ds.length} días laborables: ${ds.map(x=>DL[(new Date(x+"T12:00:00Z").getUTCDay()+6)%7]).join(", ")}</p>`:""}
 <section class="card">${opt("","Trabaja (sin ausencia)","check")}${opt("baja","Baja","warn")}${opt("erte","ERTE","erte")}${opt("ertev","ERTE voluntario","erte")}${opt("ap","Asuntos propios","cal")}</section>
 <button class="btn full" data-a="person" data-v="${esc(o)}">${ic("user")} Ver ficha de ${esc(o)}</button>`}
-function vAbs(){const ds=weekDays(),m=ds[0],W=weekShift(m),iw=isoWk(addD(m,3)),ops=cuadOps().filter(o=>!S.ops[o].guest),show=ds.filter(d=>working(d));
-const hd=d=>`<th class="${d===TODAY?"td":""}"><i>${DL[ds.indexOf(d)]}</i><b>${+d.slice(8)}</b></th>`;
+function shDay(){const d=CD.d,off=isOff(d),ovr=S.cal[d]!==undefined,E=teamE(d),nE=cuadOps().filter(o=>inE(o,d)).length;
+const opt=(a,l,ic2,on,sub)=>`<button class="li" data-a="${a}">${ic(ic2)}<span class="lt"><b>${l}</b>${sub?`<small>${sub}</small>`:""}</span>${on?ic("check","okc"):""}</button>`;
+return`<section class="card">${opt("cdWork","Día laborable","check",!off)}${opt("cdOff","Festivo / no se trabaja","cal",off)}${opt("cdErte","ERTE para todo el equipo","erte",E,"Menos quien esté de baja o de asuntos propios")}${nE?opt("cdErteOff","Quitar el ERTE de este día","x",false,nE+" persona"+(nE>1?"s":"")+" en ERTE"):""}</section>${ovr?`<button class="btn full" data-a="cdReset">Volver al calendario normal</button>`:""}<p class="hint" style="margin:0">El festivo se aplica a toda la app: ese día no se genera planning.</p>`}
+function vAbs(){const ds=weekDays(),m=ds[0],W=weekShift(m),iw=isoWk(addD(m,3)),ops=cuadOps().filter(o=>!S.ops[o].guest),show=cuadDays();
+const hd=d=>`<th class="${d===TODAY?"td":""}"><button data-a="cday" data-v="${d}" aria-label="${fl(d)}: opciones del día"><i>${DL[ds.indexOf(d)]}</i><b>${+d.slice(8)}</b>${isOff(d)?'<span class="dt f">Festivo</span>':teamE(d)?'<span class="dt e">ERTE</span>':""}</button></th>`;
 const rg=dmy(ds[0])+" – "+dmy(ds[6]);
 let h=`<section class="wkh"><div class="top"><button class="ib sm" data-a="cwk" data-v="-1" aria-label="Semana anterior">${ic("back")}</button><div class="tt"><b>Semana ${iw.w} · ${iw.y}</b><span>${rg}</span></div><button class="ib sm" data-a="cwk" data-v="1" aria-label="Semana siguiente">${ic("chev")}</button></div>
 <div class="seg dk"><button class="${W.sh==="M"?"on":""}" data-a="wkSh" data-v="M">Turno de mañana</button><button class="${W.sh==="T"?"on":""}" data-a="wkSh" data-v="T">Turno de tarde</button></div>${S.shcad===2?`<div class="seg dk"><button class="${W.ph===1?"on":""}" data-a="wkPh" data-v="1">1.ª semana</button><button class="${W.ph===2?"on":""}" data-a="wkPh" data-v="2">2.ª semana</button></div>`:""}</section>`;
-h+=`<section class="card"><div class="tw"><table class="cq cqa"><thead><tr><th class="nm"></th>${show.map(hd).join("")}</tr></thead><tbody>${ops.map(o=>{const c=S.ops[o],ot=c.turno&&c.turno!==W.sh;return`<tr><th class="nm"><button data-a="person" data-v="${esc(o)}">${esc(o)}</button></th>${show.map(d=>{const k=absOf(o,d);if(k)return`<td class="ab ${ABS[k][1]}" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: ${ABS[k][0]}"><span>${ABS[k][2]}</span></td>`;if(!working(d))return`<td class="off">—</td>`;if(ot)return`<td class="tu ab" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: otro turno"><span>Otro t.</span></td>`;return`<td class="ab nb" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: trabaja">·</td>`}).join("")}</tr>`}).join("")}</tbody></table></div></section>`;
-h+=`<p class="hint"><span class="pill er">Baja</span> <span class="pill wa">ERTE</span> <span class="pill ok">AP · Asuntos propios</span> · Toca una casilla para corregirla.</p>`;
+h+=`<section class="card"><div class="tw"><table class="cq cqa"><thead><tr><th class="nm"></th>${show.map(hd).join("")}</tr></thead><tbody>${ops.map(o=>{const c=S.ops[o],ot=c.turno&&c.turno!==W.sh;return`<tr><th class="nm"><button data-a="person" data-v="${esc(o)}">${esc(o)}</button></th>${show.map(d=>{const k=absOf(o,d);if(isOff(d))return`<td class="fx">${ds.indexOf(d)<5?"Fest.":"—"}</td>`;if(k)return`<td class="ab ${ABS[k][1]}" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: ${ABS[k][0]}"><span>${ABS[k][2]}</span></td>`;if(ot)return`<td class="ot ab" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: otro turno"><span>Otro t.</span></td>`;return`<td class="ab nb" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: trabaja">·</td>`}).join("")}</tr>`}).join("")}</tbody></table></div></section>`;
+h+=`<p class="hint"><span class="pill er">Baja</span> <span class="pill wa">ERTE</span> <span class="pill ok">AP · Asuntos propios</span> · Toca una casilla para corregirla, o el día de arriba para marcarlo festivo o ERTE.</p><button class="btn full" data-a="cw7">${CW7?"Ocultar sábado y domingo":"Mostrar sábado y domingo"}</button>`;
 h+=`<label class="fl">Cambio de turno<select data-h="shcad"><option value="2" ${S.shcad===2?"selected":""}>Cada 2 semanas</option><option value="1" ${S.shcad===1?"selected":""}>Cada semana</option><option value="0" ${S.shcad===0?"selected":""}>No cambia</option></select></label>`;
 h+=`<button class="btn wa full" data-a="absImg">${ic("photo")} Enviar como imagen</button><a class="btn wa full" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(absMsg())}">${ic("send")} Enviar como texto</a><button class="btn full" data-a="absCopy">Copiar mensaje</button>`;
 setTimeout(prepAbsImg,0);return h}
 function absRows(){const ds=weekDays().filter(d=>working(d)),ops=cuadOps().filter(o=>!S.ops[o].guest),r=[];
-ops.forEach(o=>{const by={};ds.forEach(d=>{const k=absOf(o,d);if(k)(by[k]=by[k]||[]).push(d)});Object.entries(by).forEach(([k,L])=>r.push({o,k,L,all:L.length===ds.length}))});const ord=["baja","erte","ertev","ap"];return r.sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k))}
+ops.forEach(o=>{const by={};ds.forEach(d=>{const k=absOf(o,d);if(k&&!(teamE(d)&&(k==="erte"||k==="ertev")))(by[k]=by[k]||[]).push(d)});Object.entries(by).forEach(([k,L])=>r.push({o,k,L,all:L.length===ds.length}))});const ord=["baja","erte","ertev","ap"];return r.sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k))}
 function absMsg(){const ds=weekDays(),m=ds[0],W=weekShift(m),iw=isoWk(addD(m,3)),rows=absRows(),em={baja:"🏥",erte:"🔄",ertev:"🔄",ap:"📅"},dn=d=>DL[ds.indexOf(d)]+" "+(+d.slice(8));
 let t=`📋 *CUADRANTE · ${S.ilu?"ILUNION":(S.area||"MI EQUIPO").toUpperCase()}*\n🗓️ Semana ${iw.w} · ${iw.y} (${dmy(ds[0])} – ${dmy(ds[6])})\n${W.sh==="M"?"☀️ Turno de mañana":"🌙 Turno de tarde"}\n━━━━━━━━━━━━━━━\n`;
-if(!rows.length)t+="✅ Toda la plantilla disponible esta semana\n";
+const fe=cuadDays().filter(d=>isOff(d)&&ds.indexOf(d)<5),te=weekDays().filter(d=>working(d)&&teamE(d));if(fe.length)t+=`🎉 *Festivo:* ${fe.map(dn).join(", ")}\n`;if(te.length)t+=`🔄 *ERTE todo el equipo:* ${te.map(dn).join(", ")}\n`;if(fe.length||te.length)t+="\n";
+if(!rows.length)t+="✅ Toda la plantilla disponible el resto de la semana\n";
 rows.forEach(r=>{t+=`${em[r.k]} *${r.o}* → ${ABS[r.k][0]}${r.all?" (toda la semana)":" ("+r.L.map(dn).join(", ")+")"}\n`});return t.trim()}
 function absCanvas(){const ds=weekDays(),m=ds[0],W=weekShift(m),iw=isoWk(addD(m,3)),ops=cuadOps().filter(o=>!S.ops[o].guest),show=ds.filter(d=>working(d));
-const Wd=1080,P=48,F='Manrope,-apple-system,"Segoe UI",Roboto,sans-serif',fnt=(w,z)=>`${w} ${z}px ${F}`,c=document.createElement("canvas"),x=c.getContext("2d");
-const HD=300,NC=250,RH=72,cw=(Wd-2*P-NC)/show.length,TH=80,Hh=HD+40+TH+ops.length*RH+40+90;c.width=Wd;c.height=Hh;
+show.splice(0,show.length,...cuadDays());const Wd=1080,P=48,F='Manrope,-apple-system,"Segoe UI",Roboto,sans-serif',fnt=(w,z)=>`${w} ${z}px ${F}`,c=document.createElement("canvas"),x=c.getContext("2d");
+const HD=300,NC=250,RH=72,cw=(Wd-2*P-NC)/show.length,TH=100,Hh=HD+40+TH+ops.length*RH+40+90;c.width=Wd;c.height=Hh;
 const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
 const fit=(t,mw)=>{if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+"…").width>mw)t=t.slice(0,-1);return t+"…"};
 x.fillStyle="#edf0f6";x.fillRect(0,0,Wd,Hh);const g=x.createLinearGradient(0,0,Wd,HD);g.addColorStop(0,"#1a2d68");g.addColorStop(1,"#2a47a0");x.fillStyle=g;x.fillRect(0,0,Wd,HD);
@@ -485,13 +498,13 @@ x.fillStyle="#fff";x.font=fnt(800,30);x.textBaseline="middle";x.fillText(S.ilu?"
 x.font=fnt(800,58);x.textBaseline="alphabetic";x.fillText("Semana "+iw.w+" · "+iw.y,P,P+140);x.font=fnt(600,30);x.fillStyle="rgba(255,255,255,.85)";x.fillText("Cuadrante semanal · "+dmy(ds[0])+" – "+dmy(ds[6]),P,P+190);
 const tt=W.sh==="M"?"Turno de mañana":"Turno de tarde";x.font=fnt(800,28);const tw=x.measureText(tt).width+44;x.fillStyle="#f0b72f";rr(Wd-P-tw,P,tw,48,24);x.fill();x.fillStyle="#2a2000";x.textBaseline="middle";x.fillText(tt,Wd-P-tw+22,P+25);
 let y=HD+40;x.fillStyle="#fff";rr(P-12,y-12,Wd-2*P+24,TH+ops.length*RH+24,26);x.fill();
-x.textAlign="center";show.forEach((d,i)=>{const cx=P+NC+cw*i+cw/2;x.fillStyle="#5a6884";x.font=fnt(700,22);x.fillText(DL[ds.indexOf(d)],cx,y+22);x.fillStyle="#0e1a33";x.font=fnt(800,32);x.fillText(String(+d.slice(8)),cx,y+56)});
+x.textAlign="center";show.forEach((d,i)=>{const cx=P+NC+cw*i+cw/2;x.fillStyle="#5a6884";x.font=fnt(700,22);x.fillText(DL[ds.indexOf(d)],cx,y+20);x.fillStyle="#0e1a33";x.font=fnt(800,32);x.fillText(String(+d.slice(8)),cx,y+52);if(isOff(d)||teamE(d)){const lb=isOff(d)?"Festivo":"ERTE";x.font=fnt(800,17);const w=x.measureText(lb).width+18;x.fillStyle=isOff(d)?"#f3f5fa":"#fff0d2";rr(cx-w/2,y+66,w,24,8);x.fill();x.fillStyle=isOff(d)?"#5a6884":"#9a4d00";x.fillText(lb,cx,y+79)}});
 y+=TH;const col={er:["#fde5e2","#b42318"],wa:["#fff0d2","#9a4d00"],ok:["#dff2e6","#146c38"]};
 ops.forEach((o,ri)=>{x.fillStyle="#dde3ee";x.fillRect(P,y,Wd-2*P,2);x.textAlign="left";x.fillStyle="#0e1a33";x.font=fnt(800,28);x.fillText(fit(o,NC-16),P+8,y+RH/2);
 const ot=S.ops[o].turno&&S.ops[o].turno!==W.sh;x.textAlign="center";
-show.forEach((d,i)=>{const cx=P+NC+cw*i,k=absOf(o,d);if(k){const[bg,fg]=col[ABS[k][1]];x.fillStyle=bg;rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle=fg;x.font=fnt(800,k==="ap"?18:22);x.fillText(k==="ap"?"A. propios":ABS[k][0],cx+cw/2,y+RH/2)}else if(ot&&working(d)){x.fillStyle="#f3f5fa";rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle="#5a6884";x.font=fnt(700,19);x.fillText("Otro turno",cx+cw/2,y+RH/2)}else{x.fillStyle="#c6cede";x.font=fnt(800,26);x.fillText(working(d)?"·":"—",cx+cw/2,y+RH/2)}});y+=RH});
+show.forEach((d,i)=>{const cx=P+NC+cw*i,k=absOf(o,d);if(isOff(d)){x.fillStyle="#f3f5fa";rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle="#9aa5bd";x.font=fnt(700,19);x.fillText("Festivo",cx+cw/2,y+RH/2)}else if(k){const[bg,fg]=col[ABS[k][1]];x.fillStyle=bg;rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle=fg;x.font=fnt(800,k==="ap"?18:22);x.fillText(k==="ap"?"A. propios":ABS[k][0],cx+cw/2,y+RH/2)}else if(ot&&working(d)){x.fillStyle="#f3f5fa";rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle="#5a6884";x.font=fnt(700,19);x.fillText("Otro turno",cx+cw/2,y+RH/2)}else{x.fillStyle="#c6cede";x.font=fnt(800,26);x.fillText(working(d)?"·":"—",cx+cw/2,y+RH/2)}});y+=RH});
 x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#5a6884";x.font=fnt(600,22);x.fillText("Control de operarios",Wd/2,Hh-40);return c}
-async function prepAbsImg(){const k=hsh(absMsg()+JSON.stringify(weekDays().map(d=>cuadOps().map(o=>absOf(o,d)))));if(CIMG.k===k||CIMG.busy===k)return;CIMG.busy=k;try{try{await document.fonts.ready}catch(e){}const bl=await new Promise(r=>absCanvas().toBlob(r,"image/png"));CIMG={k,bl,f:new File([bl],"cuadrante-semana-"+isoWk(addD(weekDays()[0],3)).w+".png",{type:"image/png"})}}catch(e){CIMG.busy=null}}
+async function prepAbsImg(){const k=hsh(absMsg()+JSON.stringify(weekDays().map(d=>[isOff(d),weekShift(weekDays()[0]).sh,cuadOps().map(o=>absOf(o,d))]))+CW7);if(CIMG.k===k||CIMG.busy===k)return;CIMG.busy=k;try{try{await document.fonts.ready}catch(e){}const bl=await new Promise(r=>absCanvas().toBlob(r,"image/png"));CIMG={k,bl,f:new File([bl],"cuadrante-semana-"+isoWk(addD(weekDays()[0],3)).w+".png",{type:"image/png"})}}catch(e){CIMG.busy=null}}
 function vCuad(){if(CV==="abs")return`<div class="in pg">${cvSeg()}${vAbs()}</div>`;return vCuadP()}
 const cvSeg=()=>`<div class="seg"><button class="${CV==="abs"?"on":""}" data-a="cvSet" data-v="abs">Ausencias</button><button class="${CV==="pos"?"on":""}" data-a="cvSet" data-v="pos">Puestos</button></div>`;
 function vCuadP(){const ds=weekDays(),ops=cuadOps(),miss=ds.filter(d=>working(d)&&!POSTS.some(p=>(S.days[d]||{})[p]));
@@ -619,7 +632,7 @@ function shPq(o,p){const c=S.ops[o],m=!c.posts.includes(p)?0:p4(o,p)?4:8,n=esc(o
 const row=(v,i,t,sub)=>`<button class="li" data-a="pqSet" data-v="${n}|${q}|${v}"><span class="ico">${ic(i)}</span><span class="lt"><b>${t}</b><small>${sub}</small></span>${m===v?ic("check","okc"):""}</button>`;
 return`<p class="hint">${n} en ${q}:</p><section class="card">${row(8,"check","Puede hacerlo","Jornada completa, 8 horas")}${row(4,"clock","Solo 4 horas","Solo en un puesto compartido 4 h + 4 h")}${row(0,"x","No puede hacerlo","No se le asignará este puesto")}</section>`}
 function sheetHTML(){if(!SHEET)return"";const T=SHEET.t;let title="",body="";if(T==="pq"){title=SHEET.p;body=shPq(SHEET.o,SHEET.p)}else if(T==="quick"){title=POSTS[SHEET.i];body=shQuick(SHEET.i)}else
-if(T==="post"){title=POSTS[SHEET.i];body=shPost(SHEET.i)}else if(T==="partner"){title="4 h + 4 h";body=shPartner(SHEET.i)}else if(T==="person"){title=SHEET.o;body=shPerson(SHEET.o)}else if(T==="postEd"){title=PE.p?"Editar puesto":"Nuevo puesto";body=shPostEd()}else if(T==="cst"){title=CST.o;body=shCst()}else if(T==="task"){title=TKS.fixed?"Tarea":"Asignar tarea";body=shTask()}
+if(T==="post"){title=POSTS[SHEET.i];body=shPost(SHEET.i)}else if(T==="partner"){title="4 h + 4 h";body=shPartner(SHEET.i)}else if(T==="person"){title=SHEET.o;body=shPerson(SHEET.o)}else if(T==="postEd"){title=PE.p?"Editar puesto":"Nuevo puesto";body=shPostEd()}else if(T==="cday"){title=fld(CD.d);body=shDay()}else if(T==="cst"){title=CST.o;body=shCst()}else if(T==="task"){title=TKS.fixed?"Tarea":"Asignar tarea";body=shTask()}
 else if(T==="avisos"){title="Avisos";body=shAvisos()}else if(T==="out"){title="No disponibles";body=shOut()}else if(T==="send"){title="Enviar planning";body=shSend()}else if(T==="addop"){title="Nuevo operario";body=shAdd()}else if(T==="refu"){title="Refuerzo de otro turno o sitio";body=shRefu()}else if(T==="posts"){title="Puestos de "+SHEET.o;body=shPosts(SHEET.o)}
 return`<div class="sh" data-a="closeBd"><div class="shp" id="shp" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="gr"></div><div class="in"><div class="shh"><h3 id="shT">${esc(title)}</h3><button class="ib" data-a="close" aria-label="Cerrar">${ic("x")}</button></div>${body}</div></div></div>`}
 /* ---------- pintar ---------- */
@@ -738,6 +751,14 @@ if(typeof RF!=="undefined"&&RF){RF.vols=ma(RF.vols||[]);RF.prop=ma(RF.prop)}UNDO
 cuad:()=>{TAB="v5";MORE="cuad";CW=mon(S.date);SHEET=null;window.scrollTo(0,0)},
 cwk:v=>{CW=addD(CW||mon(S.date),7*Number(v))},
 cvSet:v=>{CV=v},
+cw7:()=>{CW7=!CW7},
+cday:v=>{CD={d:v};SHEET={t:"cday"}},
+cdWork:()=>{const d=CD.d,nat=![0,6].includes(new Date(d+"T12:00:00Z").getUTCDay())&&!(S.ilu&&ILU_CAL[d]===false);if(nat)delete S.cal[d];else S.cal[d]=true;SHEET=null;toast(fs(d)+": laborable")},
+cdOff:()=>{const d=CD.d;S.cal[d]=false;SHEET=null;toast(fs(d)+": festivo")},
+cdReset:()=>{delete S.cal[CD.d];SHEET=null;toast("Calendario normal")},
+cdErte:()=>{const d=CD.d;if(isOff(d)){const nat=![0,6].includes(new Date(d+"T12:00:00Z").getUTCDay());if(nat)delete S.cal[d];else S.cal[d]=true}const L=cuadOps().filter(o=>!S.ops[o].guest&&!isBaja(o,d)&&!isAP(o,d));L.forEach(o=>{if(!inE(o,d))setAbs(o,d,"erte")});SHEET=null;
+let n=0;const t=S.days[d];if(t&&!S.conf[d]){POSTS.forEach(p=>{if(t[p]){delete t[p];n++}})}toast(fs(d)+": ERTE para "+L.length+" personas"+(n?" · planning del día borrado":""))},
+cdErteOff:()=>{delete S.ertes[CD.d];SHEET=null;toast("ERTE quitado de "+fs(CD.d))},
 cst:v=>{const[o,d]=sp(v);CST={o,d,w:false};SHEET={t:"cst"}},
 cstW:v=>{CST.w=v==="1"},
 cstSet:v=>{const{o}=CST,ds=CST.w?weekDays().filter(x=>working(x)):[CST.d];ds.forEach(d=>setAbs(o,d,v));SHEET=null;
