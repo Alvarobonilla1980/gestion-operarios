@@ -353,9 +353,15 @@ const hsh=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;retu
 const sentInfo=d=>{const x=S.sent[d];if(!x)return null;const cur=d===S.date?hsh(msg()):x.h;return{t:new Date(x.t).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}),chg:cur!==x.h}};
 let IMGC={k:null,f:null},PEND=false;
 function markSent(){S.sent[S.date]={t:Date.now(),h:hsh(msg())};PEND=false;SHEET=null;TAB="v1";MORE=null;window.scrollTo(0,0);save();render();toast("Planning enviado")}
-async function prepImg(){const k=S.date+"|"+hsh(msg());if(IMGC.k===k||IMGC.busy===k)return;IMGC.busy=k;try{const bl=await planImg();IMGC={k,f:new File([bl],"planning-"+S.date+".png",{type:"image/png"}),bl}}catch(e){IMGC.busy=null}}
+async function prepImg(){const k=S.date+"|"+hsh(msg());if(IMGC.k===k||IMGC.busy===k)return;IMGC.busy=k;try{const bl=await planImg();IMGC={k,f:new File([bl],"planning-"+S.date+".jpg",{type:"image/jpeg"}),bl}}catch(e){IMGC.busy=null}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&PEND)setTimeout(()=>{if(PEND)markSent()},300)});
-async function planImg(){try{await document.fonts.ready}catch(e){}const c=planCanvas();return await new Promise(r=>c.toBlob(r,"image/png"))}
+let PV={};
+function openPV(f,bl,kind){if(PV.url)URL.revokeObjectURL(PV.url);PV={f,bl,kind,url:URL.createObjectURL(bl)};SHEET={t:"img"};save();render()}
+function shImg(){return`<button class="btn wa full" data-a="pvShare">${ic("send")} Compartir por WhatsApp</button>
+<p class="hint" style="margin:0;text-align:center">Si no se abre WhatsApp: <b>mantén el dedo sobre la imagen</b> y elige «Compartir» o «Guardar en Fotos».</p>
+<img src="${PV.url}" alt="Imagen para enviar" style="width:100%;border-radius:18px;border:1px solid var(--ln);display:block;-webkit-touch-callout:default">`}
+async function tryShare(f){if(!(navigator.canShare&&navigator.canShare({files:[f]})))return"no";try{await navigator.share({files:[f]});return"ok"}catch(e){return e&&e.name==="AbortError"?"abort":"err"}}
+async function planImg(){try{await document.fonts.ready}catch(e){}const c=planCanvas();return await new Promise(r=>c.toBlob(r,"image/jpeg",.92))}
 function lmsg(){const E=S.ertes[RF.d];let s="*ILUNION · Lista de ERTE*\n";if(E&&E.n.length)s+="\nERTE "+fl(RF.d)+": "+E.n.map(o=>o+(E.v.includes(o)?" (voluntario)":"")).join(", ")+"\n";s+="\nOrden de la lista:\n";S.rot.forEach((o,i)=>{s+=(i+1)+". "+o+"\n"});return s}
 function eligible(o,D){const c=S.ops[o];return !isBaja(o,D)&&!isAP(o,D)&&!inE(o,D)&&(!c.turno||c.turno===S.shift)}
 function propose(){const n=Math.max(RF.n,RF.vols.length),out=[...RF.vols],els=S.rot.filter(o=>!out.includes(o)&&eligible(o,RF.d));while(out.length<n&&els.length)out.push(els.shift());return out}
@@ -522,7 +528,7 @@ show.forEach((d,i)=>{const cx=P+NC+cw*i,k=absOf(o,d);if(isOff(d)&&k!=="baja"){x.
 x.textBaseline="middle";{const L=[["Baja","#d92d20","#fff"],["ERTE","#1570ef","#fff"],["Asuntos propios","#12b76a","#fff"],["Turno B","#475467","#fff"],["Festivo","#fdb022","#3d2c00"]];x.font=fnt(800,20);let tw2=L.reduce((a,[t])=>a+x.measureText(t).width+28+12,-12),lx=(Wd-tw2)/2;L.forEach(([t,bg,fg])=>{const w=x.measureText(t).width+28;x.fillStyle=bg;rr(lx,Hh-118,w,36,18);x.fill();x.fillStyle=fg;x.textAlign="center";x.fillText(t,lx+w/2,Hh-100);lx+=w+12})}
 x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#5a6884";x.font=fnt(600,22);x.fillText("Control de operarios",Wd/2,Hh-40);return c}
 const absKey=()=>hsh(absMsg()+JSON.stringify(weekDays().map(d=>[isOff(d),weekShift(weekDays()[0]).sh,cuadOps().map(o=>absOf(o,d))]))+CW7);
-async function prepAbsImg(){const k=absKey();if(CIMG.k===k||CIMG.busy===k)return;CIMG.busy=k;try{try{await document.fonts.ready}catch(e){}const bl=await new Promise(r=>absCanvas().toBlob(r,"image/png"));CIMG={k,bl,f:new File([bl],"cuadrante-semana-"+isoWk(addD(weekDays()[0],3)).w+".png",{type:"image/png"})}}catch(e){CIMG.busy=null}}
+async function prepAbsImg(){const k=absKey();if(CIMG.k===k||CIMG.busy===k)return;CIMG.busy=k;try{try{await document.fonts.ready}catch(e){}const bl=await new Promise(r=>absCanvas().toBlob(r,"image/jpeg",.92));CIMG={k,bl,f:new File([bl],"cuadrante-semana-"+isoWk(addD(weekDays()[0],3)).w+".jpg",{type:"image/jpeg"})}}catch(e){CIMG.busy=null}}
 function vCuad(){if(CV==="abs")return`<div class="in pg">${cvSeg()}${vAbs()}</div>`;return vCuadP()}
 const cvSeg=()=>`<div class="seg"><button class="${CV==="abs"?"on":""}" data-a="cvSet" data-v="abs">Ausencias</button><button class="${CV==="pos"?"on":""}" data-a="cvSet" data-v="pos">Puestos</button></div>`;
 function vCuadP(){const ds=weekDays(),ops=cuadOps(),miss=ds.filter(d=>working(d)&&!POSTS.some(p=>(S.days[d]||{})[p]));
@@ -650,7 +656,7 @@ function shPq(o,p){const c=S.ops[o],m=!c.posts.includes(p)?0:p4(o,p)?4:8,n=esc(o
 const row=(v,i,t,sub)=>`<button class="li" data-a="pqSet" data-v="${n}|${q}|${v}"><span class="ico">${ic(i)}</span><span class="lt"><b>${t}</b><small>${sub}</small></span>${m===v?ic("check","okc"):""}</button>`;
 return`<p class="hint">${n} en ${q}:</p><section class="card">${row(8,"check","Puede hacerlo","Jornada completa, 8 horas")}${row(4,"clock","Solo 4 horas","Solo en un puesto compartido 4 h + 4 h")}${row(0,"x","No puede hacerlo","No se le asignará este puesto")}</section>`}
 function sheetHTML(){if(!SHEET)return"";const T=SHEET.t;let title="",body="";if(T==="pq"){title=SHEET.p;body=shPq(SHEET.o,SHEET.p)}else if(T==="quick"){title=POSTS[SHEET.i];body=shQuick(SHEET.i)}else
-if(T==="post"){title=POSTS[SHEET.i];body=shPost(SHEET.i)}else if(T==="partner"){title="4 h + 4 h";body=shPartner(SHEET.i)}else if(T==="person"){title=SHEET.o;body=shPerson(SHEET.o)}else if(T==="postEd"){title=PE.p?"Editar puesto":"Nuevo puesto";body=shPostEd()}else if(T==="wk"){title="Semana "+isoWk(addD(weekDays()[0],3)).w;body=shWk()}else if(T==="cday"){title=fld(CD.d);body=shDay()}else if(T==="cst"){title=CST.o;body=shCst()}else if(T==="task"){title=TKS.fixed?"Tarea":"Asignar tarea";body=shTask()}
+if(T==="post"){title=POSTS[SHEET.i];body=shPost(SHEET.i)}else if(T==="partner"){title="4 h + 4 h";body=shPartner(SHEET.i)}else if(T==="person"){title=SHEET.o;body=shPerson(SHEET.o)}else if(T==="postEd"){title=PE.p?"Editar puesto":"Nuevo puesto";body=shPostEd()}else if(T==="wk"){title="Semana "+isoWk(addD(weekDays()[0],3)).w;body=shWk()}else if(T==="img"){title=PV.kind==="plan"?"Planning":"Cuadrante";body=shImg()}else if(T==="cday"){title=fld(CD.d);body=shDay()}else if(T==="cst"){title=CST.o;body=shCst()}else if(T==="task"){title=TKS.fixed?"Tarea":"Asignar tarea";body=shTask()}
 else if(T==="avisos"){title="Avisos";body=shAvisos()}else if(T==="out"){title="No disponibles";body=shOut()}else if(T==="send"){title="Enviar planning";body=shSend()}else if(T==="addop"){title="Nuevo operario";body=shAdd()}else if(T==="refu"){title="Refuerzo de otro turno o sitio";body=shRefu()}else if(T==="posts"){title="Puestos de "+SHEET.o;body=shPosts(SHEET.o)}
 return`<div class="sh" data-a="closeBd"><div class="shp" id="shp" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="gr"></div><div class="in"><div class="shh"><h3 id="shT">${esc(title)}</h3><button class="ib" data-a="close" aria-label="Cerrar">${ic("x")}</button></div>${body}</div></div></div>`}
 /* ---------- pintar ---------- */
@@ -723,12 +729,10 @@ pairSwap:v=>{const a=day(S.date)[POSTS[Number(v)]];if(a&&a.partner){snap();const
 solo8:v=>{const[o,x]=sp(v);if(x)S.ops[o].solo8=true;else delete S.ops[o].solo8},
 setPartner:v=>{const[i,o]=sp(v),a=day(S.date)[POSTS[Number(i)]];if(a){a.partner=o;a.manual=true}SHEET={t:"post",i:Number(i)}},
 clearPartner:v=>{const a=day(S.date)[POSTS[Number(v)]];if(a){delete a.partner;a.manual=true}SHEET={t:"post",i:Number(v)}},
-sendImg:async()=>{const k=S.date+"|"+hsh(msg());let f=IMGC.k===k?IMGC.f:null;
-if(!f){const bl=await planImg();f=new File([bl],"planning-"+S.date+".png",{type:"image/png"});IMGC={k,f,bl}}
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){PEND=true;await navigator.share({files:[f]});if(PEND)markSent();return 1}}catch(e){PEND=false;if(e&&e.name==="AbortError")return 1;if(e&&e.name==="NotAllowedError"){toast("Imagen lista. Pulsa otra vez «Enviar como imagen»");return 1}}
-A.dlImg(IMGC.bl||f);toast("Imagen guardada. Envíala desde WhatsApp");return 1},
+sendImg:async()=>{const k=S.date+"|"+hsh(msg());if(IMGC.k===k&&IMGC.f){PEND=true;const r=await tryShare(IMGC.f);if(r==="ok"){if(PEND)markSent();return 1}PEND=false;if(r==="abort")return 1;openPV(IMGC.f,IMGC.bl,"plan");return 1}
+const bl=await planImg(),f=new File([bl],"planning-"+S.date+".jpg",{type:"image/jpeg"});IMGC={k,f,bl};openPV(f,bl,"plan");return 1},
 waText:()=>{PEND=true;return 1},
-dlImg:async bl=>{bl=bl instanceof Blob?bl:await planImg();const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="planning-"+S.date+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 1},
+dlImg:async bl=>{bl=bl instanceof Blob?bl:await planImg();const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=(bl&&bl.name)||("planning-"+S.date+".jpg");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 1},
 peNew:()=>{PE={p:null,n:"",sh:"",who:[],del:false};SHEET={t:"postEd"}},
 peEdit:v=>{const i=POSTS.indexOf(v);if(i<0)return 1;PE={p:v,n:v,sh:SHORT[i]!==v?SHORT[i]:"",who:OPS.filter(o=>S.ops[o].posts.includes(v)),del:false};SHEET={t:"postEd"}},
 peWho:v=>{PE.n=$("pen").value;PE.sh=$("pes").value;PE.who=PE.who.includes(v)?PE.who.filter(x=>x!==v):[...PE.who,v]},
@@ -785,8 +789,9 @@ if(v)purge(o,ds[0],ds[ds.length-1],o+": "+ABS[v][0]+(ds.length>1?" toda la seman
 wkSh:v=>{const m=weekDays()[0],W=weekShift(m);S.wsh[m]={s:v,p:W.ph};if(m===mon(S.date))S.shift=v},
 wkPh:v=>{const m=weekDays()[0],W=weekShift(m);S.wsh[m]={s:W.sh,p:+v};if(m===mon(S.date))S.shift=W.sh},
 absCopy:async()=>{try{await navigator.clipboard.writeText(absMsg());toast("Mensaje copiado")}catch(x){toast("No se pudo copiar")}return 1},
-absImg:async()=>{if(CIMG.k!==absKey()||!CIMG.f)await prepAbsImg();const f=CIMG.f;if(!f)return 1;try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast("Cuadrante enviado");return 1}}catch(e){if(e&&e.name==="AbortError")return 1;if(e&&e.name==="NotAllowedError"){toast("Imagen lista. Pulsa otra vez «Enviar como imagen»");return 1}}
-A.dlImg(CIMG.bl);toast("Imagen guardada. Envíala desde WhatsApp");return 1},
+absImg:async()=>{if(CIMG.k===absKey()&&CIMG.f){const r=await tryShare(CIMG.f);if(r==="ok"){toast("Cuadrante enviado");return 1}if(r==="abort")return 1;openPV(CIMG.f,CIMG.bl,"cuad");return 1}
+await prepAbsImg();if(CIMG.f)openPV(CIMG.f,CIMG.bl,"cuad");return 1},
+pvShare:async()=>{if(!PV.f)return 1;const kind=PV.kind;if(kind==="plan")PEND=true;const r=await tryShare(PV.f);if(r==="ok"){if(kind==="plan"){if(PEND)markSent()}else{SHEET=null;save();render();toast("Cuadrante enviado")}return 1}PEND=false;if(r!=="abort")toast("Mantén el dedo sobre la imagen y elige «Compartir»");return 1},
 cuadCopy:async()=>{try{await navigator.clipboard.writeText(cuadMsg());toast("Mensaje copiado")}catch(x){toast("No se pudo copiar")}return 1},
 refu:()=>{REF={name:"",posts:[],err:""};SHEET={t:"refu"}},
 refPost:v=>{REF.posts=REF.posts.includes(v)?REF.posts.filter(x=>x!==v):[...REF.posts,v]},
