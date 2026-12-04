@@ -168,6 +168,12 @@ main.wzm{padding-bottom:20px}
 .cq.cqa thead th .dt.f{background:var(--sf2);color:var(--mu)}.cq.cqa thead th .dt.e{background:var(--was);color:var(--wa)}
 .cq.cqa td.fx{color:var(--mu);font-size:10.5px;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--sf2) 6px 12px)}
 .cq.cqa td.nb{opacity:1}.cq.cqa td.nb>span{display:block;color:var(--mu);font-weight:600;font-size:10.5px}
+.cq.cqa td.er>span,.pill.cb{background:#d92d20!important;color:#fff!important;border-color:transparent}
+.cq.cqa td.wa>span,.pill.ce{background:#f79009!important;color:#2b1600!important;border-color:transparent}
+.cq.cqa td.ok>span,.pill.ca{background:#12b76a!important;color:#fff!important;border-color:transparent}
+.cq.cqa td.ot>span,.pill.ct{background:#7a5af8!important;color:#fff!important;border-color:transparent}
+.cq.cqa td.wv>span{background:#fec84b!important;color:#2b1600!important}
+.cq.cqa thead th .dt.e{background:#f79009;color:#2b1600}
 </style>
 <div id="hd"></div>
 <main id="main"></main>
@@ -457,7 +463,7 @@ const isOff=d=>!working(d);
 const cuadDays=()=>{const ds=weekDays();return ds.filter((d,i)=>i<5||working(d)||CW7)};
 const teamE=d=>{const L=cuadOps().filter(o=>!S.ops[o].guest&&!isBaja(o,d)&&!isAP(o,d));return L.length>0&&L.every(o=>inE(o,d))};
 let CW7=false,CD={};
-const ABS={baja:["Baja","er","Baja"],erte:["ERTE","wa","ERTE"],ertev:["ERTE vol.","wa","ERTE v"],ap:["Asuntos propios","ok","AP"]};
+const ABS={baja:["Baja","er","Baja"],erte:["ERTE","wa","ERTE"],ertev:["ERTE vol.","wv","ERTE v"],ap:["Asuntos propios","ok","AP"]};
 function setBajaDay(o,d,on){const c=S.ops[o];let L=[];(c.bajas||[]).forEach(b=>{if(d>=b.from&&(!b.to||d<=b.to)&&!on){if(b.from<d)L.push({from:b.from,to:addD(d,-1)});if(!b.to||b.to>d)L.push({from:addD(d,1),to:b.to})}else L.push({...b})});
 if(on&&!L.some(b=>d>=b.from&&(!b.to||d<=b.to)))L.push({from:d,to:d});L.sort((a,b)=>a.from<b.from?-1:1);const M=[];L.forEach(b=>{const p=M[M.length-1];if(p&&p.to&&addD(p.to,1)>=b.from){if(!b.to||b.to>p.to)p.to=b.to}else M.push(b)});c.bajas=M}
 function setAbs(o,d,k){const c=S.ops[o],E=S.ertes[d];if(E){E.n=E.n.filter(x=>x!==o);E.v=E.v.filter(x=>x!==o);if(!E.n.length&&!E.v.length)delete S.ertes[d]}c.ap=c.ap.filter(x=>x!==d);if(isBaja(o,d))setBajaDay(o,d,false);
@@ -477,7 +483,7 @@ const rg=dmy(ds[0])+" – "+dmy(ds[6]);
 let h=`<section class="wkh"><div class="top"><button class="ib sm" data-a="cwk" data-v="-1" aria-label="Semana anterior">${ic("back")}</button><div class="tt"><b>Semana ${iw.w} · ${iw.y}</b><span>${rg}</span></div><button class="ib sm" data-a="cwk" data-v="1" aria-label="Semana siguiente">${ic("chev")}</button></div>
 <div class="seg dk"><button class="${W.sh==="M"?"on":""}" data-a="wkSh" data-v="M">Turno de mañana</button><button class="${W.sh==="T"?"on":""}" data-a="wkSh" data-v="T">Turno de tarde</button></div>${S.shcad===2?`<div class="seg dk"><button class="${W.ph===1?"on":""}" data-a="wkPh" data-v="1">1.ª semana</button><button class="${W.ph===2?"on":""}" data-a="wkPh" data-v="2">2.ª semana</button></div>`:""}</section>`;
 h+=`<section class="card"><div class="tw"><table class="cq cqa"><thead><tr><th class="nm"></th>${show.map(hd).join("")}</tr></thead><tbody>${ops.map(o=>{const c=S.ops[o],ot=c.turno&&c.turno!==W.sh;return`<tr><th class="nm"><button data-a="person" data-v="${esc(o)}">${esc(o)}</button></th>${show.map(d=>{const k=absOf(o,d);if(isOff(d)&&k!=="baja")return`<td class="fx">${ds.indexOf(d)<5?"Fest.":"—"}</td>`;if(k)return`<td class="ab ${ABS[k][1]}" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: ${ABS[k][0]}"><span>${ABS[k][2]}</span></td>`;if(ot)return`<td class="ot ab" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: turno B"><span>Turno B</span></td>`;return`<td class="ab nb" data-a="cst" data-v="${esc(o)}|${d}" aria-label="${esc(o)}, ${fl(d)}: trabaja"><span>Trabaja</span></td>`}).join("")}</tr>`}).join("")}</tbody></table></div></section>`;
-h+=`<p class="hint"><span class="pill er">Baja</span> <span class="pill wa">ERTE</span> <span class="pill ok">AP · Asuntos propios</span> <span class="pill">Turno B</span> · Toca una casilla para corregirla, o el día de arriba para marcarlo festivo o ERTE.</p><button class="btn full" data-a="cw7">${CW7?"Ocultar sábado y domingo":"Mostrar sábado y domingo"}</button>`;
+h+=`<p class="hint"><span class="pill cb">Baja</span> <span class="pill ce">ERTE</span> <span class="pill ca">AP · Asuntos propios</span> <span class="pill ct">Turno B</span> · Toca una casilla para corregirla, o el día de arriba para marcarlo festivo o ERTE.</p><button class="btn full" data-a="cw7">${CW7?"Ocultar sábado y domingo":"Mostrar sábado y domingo"}</button>`;
 h+=`<label class="fl">Cambio de turno<select data-h="shcad"><option value="2" ${S.shcad===2?"selected":""}>Cada 2 semanas</option><option value="1" ${S.shcad===1?"selected":""}>Cada semana</option><option value="0" ${S.shcad===0?"selected":""}>No cambia</option></select></label>`;
 h+=`<button class="btn wa full" data-a="absImg">${ic("photo")} Enviar como imagen</button><a class="btn wa full" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(absMsg())}">${ic("send")} Enviar como texto</a><button class="btn full" data-a="absCopy">Copiar mensaje</button>`;
 setTimeout(prepAbsImg,0);return h}
@@ -499,13 +505,14 @@ x.fillStyle="#fff";x.font=fnt(800,30);x.textBaseline="middle";x.fillText(S.ilu?"
 x.font=fnt(800,58);x.textBaseline="alphabetic";x.fillText("Semana "+iw.w+" · "+iw.y,P,P+140);x.font=fnt(600,30);x.fillStyle="rgba(255,255,255,.85)";x.fillText("Cuadrante semanal · "+dmy(ds[0])+" – "+dmy(ds[6]),P,P+190);
 const tt=W.sh==="M"?"Turno de mañana":"Turno de tarde";x.font=fnt(800,28);const tw=x.measureText(tt).width+44;x.fillStyle="#f0b72f";rr(Wd-P-tw,P,tw,48,24);x.fill();x.fillStyle="#2a2000";x.textBaseline="middle";x.fillText(tt,Wd-P-tw+22,P+25);
 let y=HD+40;x.fillStyle="#fff";rr(P-12,y-12,Wd-2*P+24,TH+ops.length*RH+24,26);x.fill();
-x.textAlign="center";show.forEach((d,i)=>{const cx=P+NC+cw*i+cw/2;x.fillStyle="#5a6884";x.font=fnt(700,22);x.fillText(DL[ds.indexOf(d)],cx,y+20);x.fillStyle="#0e1a33";x.font=fnt(800,32);x.fillText(String(+d.slice(8)),cx,y+52);if(isOff(d)||teamE(d)){const lb=isOff(d)?"Festivo":"ERTE";x.font=fnt(800,17);const w=x.measureText(lb).width+18;x.fillStyle=isOff(d)?"#f3f5fa":"#fff0d2";rr(cx-w/2,y+66,w,24,8);x.fill();x.fillStyle=isOff(d)?"#5a6884":"#9a4d00";x.fillText(lb,cx,y+79)}});
-y+=TH;const col={er:["#fde5e2","#b42318"],wa:["#fff0d2","#9a4d00"],ok:["#dff2e6","#146c38"]};
+x.textAlign="center";show.forEach((d,i)=>{const cx=P+NC+cw*i+cw/2;x.fillStyle="#5a6884";x.font=fnt(700,22);x.fillText(DL[ds.indexOf(d)],cx,y+20);x.fillStyle="#0e1a33";x.font=fnt(800,32);x.fillText(String(+d.slice(8)),cx,y+52);if(isOff(d)||teamE(d)){const lb=isOff(d)?"Festivo":"ERTE";x.font=fnt(800,17);const w=x.measureText(lb).width+18;x.fillStyle=isOff(d)?"#e4e8f0":"#f79009";rr(cx-w/2,y+66,w,24,8);x.fill();x.fillStyle=isOff(d)?"#5a6884":"#2b1600";x.fillText(lb,cx,y+79)}});
+y+=TH;const col={er:["#d92d20","#ffffff"],wa:["#f79009","#2b1600"],wv:["#fec84b","#2b1600"],ok:["#12b76a","#ffffff"]};
 ops.forEach((o,ri)=>{x.fillStyle="#dde3ee";x.fillRect(P,y,Wd-2*P,2);x.textAlign="left";x.fillStyle="#0e1a33";x.font=fnt(800,28);x.fillText(fit(o,NC-16),P+8,y+RH/2);
 const ot=S.ops[o].turno&&S.ops[o].turno!==W.sh;x.textAlign="center";
-show.forEach((d,i)=>{const cx=P+NC+cw*i,k=absOf(o,d);if(isOff(d)&&k!=="baja"){x.fillStyle="#f3f5fa";rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle="#9aa5bd";x.font=fnt(700,19);x.fillText("Festivo",cx+cw/2,y+RH/2)}else if(k){const[bg,fg]=col[ABS[k][1]];x.fillStyle=bg;rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle=fg;x.font=fnt(800,k==="ap"?18:22);x.fillText(k==="ap"?"A. propios":ABS[k][0],cx+cw/2,y+RH/2)}else if(ot&&working(d)){x.fillStyle="#f3f5fa";rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle="#5a6884";x.font=fnt(800,20);x.fillText("Turno B",cx+cw/2,y+RH/2)}else{x.fillStyle="#8a96b0";x.font=fnt(600,19);x.fillText(working(d)?"Trabaja":"—",cx+cw/2,y+RH/2)}});y+=RH});
+show.forEach((d,i)=>{const cx=P+NC+cw*i,k=absOf(o,d);if(isOff(d)&&k!=="baja"){x.fillStyle="#e4e8f0";rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle="#6b7690";x.font=fnt(700,19);x.fillText("Festivo",cx+cw/2,y+RH/2)}else if(k){const[bg,fg]=col[ABS[k][1]];x.fillStyle=bg;rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle=fg;x.font=fnt(800,k==="ap"?18:22);x.fillText(k==="ap"?"A. propios":ABS[k][0],cx+cw/2,y+RH/2)}else if(ot&&working(d)){x.fillStyle="#7a5af8";rr(cx+5,y+10,cw-10,RH-20,14);x.fill();x.fillStyle="#ffffff";x.font=fnt(800,21);x.fillText("Turno B",cx+cw/2,y+RH/2)}else{x.fillStyle="#8a96b0";x.font=fnt(600,19);x.fillText(working(d)?"Trabaja":"—",cx+cw/2,y+RH/2)}});y+=RH});
 x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#5a6884";x.font=fnt(600,22);x.fillText("Control de operarios",Wd/2,Hh-40);return c}
-async function prepAbsImg(){const k=hsh(absMsg()+JSON.stringify(weekDays().map(d=>[isOff(d),weekShift(weekDays()[0]).sh,cuadOps().map(o=>absOf(o,d))]))+CW7);if(CIMG.k===k||CIMG.busy===k)return;CIMG.busy=k;try{try{await document.fonts.ready}catch(e){}const bl=await new Promise(r=>absCanvas().toBlob(r,"image/png"));CIMG={k,bl,f:new File([bl],"cuadrante-semana-"+isoWk(addD(weekDays()[0],3)).w+".png",{type:"image/png"})}}catch(e){CIMG.busy=null}}
+const absKey=()=>hsh(absMsg()+JSON.stringify(weekDays().map(d=>[isOff(d),weekShift(weekDays()[0]).sh,cuadOps().map(o=>absOf(o,d))]))+CW7);
+async function prepAbsImg(){const k=absKey();if(CIMG.k===k||CIMG.busy===k)return;CIMG.busy=k;try{try{await document.fonts.ready}catch(e){}const bl=await new Promise(r=>absCanvas().toBlob(r,"image/png"));CIMG={k,bl,f:new File([bl],"cuadrante-semana-"+isoWk(addD(weekDays()[0],3)).w+".png",{type:"image/png"})}}catch(e){CIMG.busy=null}}
 function vCuad(){if(CV==="abs")return`<div class="in pg">${cvSeg()}${vAbs()}</div>`;return vCuadP()}
 const cvSeg=()=>`<div class="seg"><button class="${CV==="abs"?"on":""}" data-a="cvSet" data-v="abs">Ausencias</button><button class="${CV==="pos"?"on":""}" data-a="cvSet" data-v="pos">Puestos</button></div>`;
 function vCuadP(){const ds=weekDays(),ops=cuadOps(),miss=ds.filter(d=>working(d)&&!POSTS.some(p=>(S.days[d]||{})[p]));
@@ -708,7 +715,7 @@ setPartner:v=>{const[i,o]=sp(v),a=day(S.date)[POSTS[Number(i)]];if(a){a.partner=
 clearPartner:v=>{const a=day(S.date)[POSTS[Number(v)]];if(a){delete a.partner;a.manual=true}SHEET={t:"post",i:Number(v)}},
 sendImg:async()=>{const k=S.date+"|"+hsh(msg());let f=IMGC.k===k?IMGC.f:null;
 if(!f){const bl=await planImg();f=new File([bl],"planning-"+S.date+".png",{type:"image/png"});IMGC={k,f,bl}}
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){PEND=true;await navigator.share({files:[f],title:"Planning "+fl(S.date)});if(PEND)markSent();return 1}}catch(e){PEND=false;if(e&&e.name==="AbortError")return 1;if(e&&e.name==="NotAllowedError"){toast("Imagen lista. Pulsa otra vez «Enviar como imagen»");return 1}}
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){PEND=true;await navigator.share({files:[f]});if(PEND)markSent();return 1}}catch(e){PEND=false;if(e&&e.name==="AbortError")return 1;if(e&&e.name==="NotAllowedError"){toast("Imagen lista. Pulsa otra vez «Enviar como imagen»");return 1}}
 A.dlImg(IMGC.bl||f);toast("Imagen guardada. Envíala desde WhatsApp");return 1},
 waText:()=>{PEND=true;return 1},
 dlImg:async bl=>{bl=bl instanceof Blob?bl:await planImg();const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="planning-"+S.date+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 1},
@@ -767,7 +774,7 @@ if(v)purge(o,ds[0],ds[ds.length-1],o+": "+ABS[v][0]+(ds.length>1?" toda la seman
 wkSh:v=>{const m=weekDays()[0],W=weekShift(m);S.wsh[m]={s:v,p:W.ph};if(m===mon(S.date))S.shift=v},
 wkPh:v=>{const m=weekDays()[0],W=weekShift(m);S.wsh[m]={s:W.sh,p:+v};if(m===mon(S.date))S.shift=W.sh},
 absCopy:async()=>{try{await navigator.clipboard.writeText(absMsg());toast("Mensaje copiado")}catch(x){toast("No se pudo copiar")}return 1},
-absImg:async()=>{await prepAbsImg();const f=CIMG.f;if(!f)return 1;try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Cuadrante semanal"});toast("Cuadrante enviado");return 1}}catch(e){if(e&&e.name==="AbortError")return 1;if(e&&e.name==="NotAllowedError"){toast("Imagen lista. Pulsa otra vez «Enviar como imagen»");return 1}}
+absImg:async()=>{if(CIMG.k!==absKey()||!CIMG.f)await prepAbsImg();const f=CIMG.f;if(!f)return 1;try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast("Cuadrante enviado");return 1}}catch(e){if(e&&e.name==="AbortError")return 1;if(e&&e.name==="NotAllowedError"){toast("Imagen lista. Pulsa otra vez «Enviar como imagen»");return 1}}
 A.dlImg(CIMG.bl);toast("Imagen guardada. Envíala desde WhatsApp");return 1},
 cuadCopy:async()=>{try{await navigator.clipboard.writeText(cuadMsg());toast("Mensaje copiado")}catch(x){toast("No se pudo copiar")}return 1},
 refu:()=>{REF={name:"",posts:[],err:""};SHEET={t:"refu"}},
