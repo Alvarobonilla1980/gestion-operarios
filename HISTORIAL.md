@@ -29,8 +29,11 @@ Resumen de lo que Álvaro ha pedido y de lo que se ha decidido, para seguir trab
     - Al renombrar o quitar un puesto no se actualizaba quién lo hace «solo 4 h».
     - Textos: «Falta 1 persona», «hay 1 disponible», «Diciembre de 2026».
 17. **Al eliminar a una persona, los días pasados se quedan como estaban** (lo eligió él). Solo se quita de hoy en adelante. Su nombre queda guardado aparte (`S.ops[nombre].gone`) para que los plannings antiguos lo sigan mostrando; no sale en el equipo ni en los refuerzos y se puede volver a añadir a alguien con ese nombre. Igual con «Olvidar» un refuerzo.
+18. **Ideas nuevas** (5 dic). Lo que más le cuesta: los cambios de última hora y hacer el planning (tener que retocar mucho). Eligió: estadísticas de reparto, matriz de polivalencia y copia de seguridad como archivo. Aspecto: no contestó, así que se deja como está. «Falta alguien» (cubrir solo un puesto) no le supone mucho problema.
+19. **Matriz de polivalencia** (Más → Polivalencia): tabla de personas por puestos con ✔ sabe, 4 h y **restringido** (lo pidió él: sabe hacerlo, pero la app no lo pone sola, solo él a mano; `S.ops[nombre].rx`). Fila «Saben» en rojo si lo sabe hacer menos de 2 personas (sin contar restringidos). Se envía como imagen. Tocar una casilla abre las opciones de ese puesto.
 
 ## Pendiente o a vigilar
 - La foto del planning **ya llega bien por WhatsApp** (confirmado el 5 dic).
 - Los datos viven solo en el móvil: recordarle de vez en cuando que haga **copia de seguridad**.
+- Siguientes: **copia de seguridad como archivo** y **estadísticas de reparto**. Preguntarle qué retoca más al generar el planning.
 - El repo `control-operarios` tiene una copia antigua de la app genérica; no se usa.
