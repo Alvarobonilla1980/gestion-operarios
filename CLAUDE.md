@@ -17,13 +17,15 @@ App web instalable (PWA) para repartir a los operarios en los puestos cada día.
 
 Origen: era un artifact de Claude («Ilunion · Control de operarios») con el equipo de Ilunion escrito en el código. Se convirtió en app genérica: empieza vacía con un asistente; la copia de seguridad de Ilunion se reconoce al restaurarla.
 
+**Lee `HISTORIAL.md`**: resume todo lo que ha pedido, lo que eligió (y lo que descartó) y lo pendiente.
+
 ## Cómo está hecho `index.html`
 - **Estado**: un objeto global `S` guardado en `localStorage["ctrlop"]` (`save()`). `normState()` normaliza y migra. Los datos solo viven en el móvil; la copia de seguridad es `JSON.stringify(S)`.
 - **Pintado**: `render()` repinta todo (`#hd`, `#main`, `#tabs`, `#shr`). Pestañas `TAB`: `v1` Hoy, `v2` Equipo, `v3` ERTE, `v5` Más. Subpantallas de Más en `MORE` (`bk`, `pu`, `cuad`…). Hojas inferiores en `SHEET={t:...}` → `sheetHTML()`.
 - **Acciones**: objeto `A`. Los botones llevan `data-a="accion" data-v="valor"`; el clic llama a `A[accion](valor)` y después `save(); render()` salvo que la acción devuelva `1`.
 - **Listas dinámicas**: `POSTS = S.posts`, `SHORT = S.short`, `BASE = S.team` (+ `S.extra`). `OPS` = personas del día.
 - **Modo Ilunion** (`S.ilu`): se activa al restaurar una copia antigua sin `S.team`. Usa las constantes `ILU_*` (equipo, puestos, reglas especiales, calendario `ILU_CAL`). `trP()` sigue a un puesto aunque se renombre (`S.pren`).
-- **Funciones clave**: `generate()` (reparto; usa cachés por rendimiento), `planData()`/`msg()`/`planCanvas()` (mensaje e imagen de WhatsApp del planning), `vAbs()`/`absMsg()`/`absCanvas()` (cuadrante semanal de ausencias), `weekShift()` (turno por semana, `S.wsh`, cada `S.shcad` semanas), `setAbs()`/`setBajaDay()` (corregir ausencias), `tasksOf()` (tareas manuales `S.tasks`), `postRename()`/`postDel()` (puestos).
+- **Funciones clave**: `generate()` (reparto; usa cachés por rendimiento), `planData()`/`msg()`/`planCanvas()` (mensaje e imagen de WhatsApp del planning), `vAbs()`/`absMsg()`/`absCanvas()` (cuadrante semanal de ausencias), `weekShift()` (turno por semana, `S.wsh`, cada `S.shcad` semanas), `setAbs()`/`setBajaDay()` (corregir ausencias), `tasksOf()` (tareas manuales `S.tasks`), `postRename()`/`postDel()` (puestos), `S.lider`/`S.zona` y `eqLine()`/`teamName()` (jefe de equipo y zona), `S.ops[nombre].foto` + `fotoSet()`/`av()` (fotos del equipo, 192 px JPG).
 - **Imágenes**: se generan en canvas como **JPG** y se comparten con `navigator.share({files})` **sin título** (si no, WhatsApp en iPhone manda solo texto). Se preparan antes (`prepImg`, `prepAbsImg`) porque el iPhone exige compartir justo al tocar. Si falla, `openPV()` muestra una vista previa con «Compartir» y «mantén el dedo sobre la imagen».
 
 ## Reglas al cambiar código
