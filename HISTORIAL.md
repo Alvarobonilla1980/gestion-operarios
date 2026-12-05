@@ -1,0 +1,30 @@
+# Historial de la conversación con Claude (27 nov – 5 dic 2026)
+
+Resumen de lo que Álvaro ha pedido y de lo que se ha decidido, para seguir trabajando desde Claude Code sin perder el hilo. Las reglas para trabajar están en `CLAUDE.md`.
+
+## Cómo empezó
+- La app nació como un artifact de Claude: **«Ilunion · Control de operarios»**. Llevaba el equipo, los puestos, el calendario y las reglas de Ilunion escritos en el código, y guardaba los datos en el navegador.
+- En GitHub había dos repos con una versión antigua y rota de una app parecida («Planning de Equipo»): `gestion-operarios` (archivo `ga`) y `control-operarios` (código dentro de `README.md`). Tenían código cortado y no arrancaban. Se arreglaron (PR #1-#3 aquí y PR #1 en `control-operarios`).
+- Se hizo público `gestion-operarios`, se activó GitHub Pages y se sustituyó la app genérica por la de Ilunion (PR #4).
+
+## Lo que pidió y cómo quedó (por orden)
+1. **App instalable en el móvil** (PWA): icono, pantalla completa, funciona sin conexión.
+2. **Asistente de inicio completo** y **pegar la copia de seguridad en el primer paso**.
+3. **App vacía para cualquier jefe de equipo**: crear desde cero área, puestos y equipo. Su copia de Ilunion se reconoce al restaurarla (`S.ilu`).
+4. **Asistente para añadir sin empezar de cero** (Más → Asistente de inicio abre en Puestos, con botón Guardar) y **Empezar de cero** con doble confirmación.
+5. **Tarjetas de puestos descentradas** por avisos largos: arreglado.
+6. **Mejoras generales**: el planning es 15 veces más rápido, recordatorio de copia de seguridad, botón Compartir copia, accesibilidad.
+7. **WhatsApp más vistoso**: nombre primero y luego el puesto; envío **como imagen**.
+8. **Tareas manuales** para la gente de Apoyo (barrer, Trim 3, motores…), que salen en el WhatsApp. Luego, botón **Asignar tarea** arriba, para un día o toda la semana; quien tiene tarea queda reservado al generar.
+9. En la foto, **cada persona una sola vez** aunque esté en dos puestos (puestos y horas en la misma fila).
+10. **Volver a Hoy tras enviar** por WhatsApp, más el aviso «enviado a las…» y «cambiado después de enviarlo».
+11. **Puestos**: añadir, renombrar, ordenar y eliminar (Más → Puestos).
+12. **Cuadrante semanal de ausencias** como su hoja de Excel, pero sin números. Una fila por persona y una columna por día, con Baja, ERTE, ERTE voluntario, Asuntos propios y Turno B. Lleva semana del año y turno de la semana (mañana o tarde, 1.ª o 2.ª semana, cambio cada 2 semanas). Cada casilla se corrige a mano, y tocando el día se marca **laborable, festivo o ERTE de todo el equipo**. Se envía por WhatsApp como imagen o texto.
+13. Ajustes del cuadrante que eligió él: «**Turno B**» en vez de «Otro turno»; la **baja manda** sobre el festivo y el ERTE; «**Trabaja**» en los huecos; colores fuertes (Baja rojo, ERTE azul, AP verde, Turno B gris oscuro, **Festivo amarillo**). Probó un diseño «más sencillo» y **prefirió el anterior**, que es el que está.
+14. **La foto no se enviaba** desde el iPhone: ahora es JPG, se comparte sin título y, si el iPhone no abre el menú de compartir, sale una vista previa con «Compartir por WhatsApp» y la opción de mantener el dedo sobre la imagen.
+15. **Jefe de equipo y zona** en el asistente y en Más (él: *Alvaro Bonilla*, zona *Chasis*). Salen en el WhatsApp. **Fotos de cada persona** en su ficha, también en la imagen del planning.
+
+## Pendiente o a vigilar
+- Confirmar en su iPhone que **la foto por WhatsApp llega bien** tras el PR #19. Si falla, pedirle qué ve exactamente al pulsar «Enviar como imagen».
+- Los datos viven solo en el móvil: recordarle de vez en cuando que haga **copia de seguridad**.
+- El repo `control-operarios` tiene una copia antigua de la app genérica; no se usa.
