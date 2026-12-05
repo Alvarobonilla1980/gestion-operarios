@@ -23,8 +23,14 @@ Resumen de lo que Álvaro ha pedido y de lo que se ha decidido, para seguir trab
 13. Ajustes del cuadrante que eligió él: «**Turno B**» en vez de «Otro turno»; la **baja manda** sobre el festivo y el ERTE; «**Trabaja**» en los huecos; colores fuertes (Baja rojo, ERTE azul, AP verde, Turno B gris oscuro, **Festivo amarillo**). Probó un diseño «más sencillo» y **prefirió el anterior**, que es el que está.
 14. **La foto no se enviaba** desde el iPhone: ahora es JPG, se comparte sin título y, si el iPhone no abre el menú de compartir, sale una vista previa con «Compartir por WhatsApp» y la opción de mantener el dedo sobre la imagen.
 15. **Jefe de equipo y zona** en el asistente y en Más (él: *Alvaro Bonilla*, zona *Chasis*). Salen en el WhatsApp. **Fotos de cada persona** en su ficha, también en la imagen del planning.
+16. **Revisión completa de la app** (5 dic): un robot pulsó todos los botones en claro, oscuro, modo Ilunion y asistente, sin errores. Se arreglaron:
+    - **Pantalla en blanco para siempre** al eliminar a una persona (o «Olvidar» a un refuerzo) que hacía 4 h + 4 h en algún planning. Ahora se quita también de esa pareja, y los móviles que ya estuvieran así se arreglan solos al abrir.
+    - Al **cambiar el nombre** de una persona se perdían sus **tareas manuales**.
+    - Al renombrar o quitar un puesto no se actualizaba quién lo hace «solo 4 h».
+    - Textos: «Falta 1 persona», «hay 1 disponible», «Diciembre de 2026».
 
 ## Pendiente o a vigilar
-- Confirmar en su iPhone que **la foto por WhatsApp llega bien** tras el PR #19. Si falla, pedirle qué ve exactamente al pulsar «Enviar como imagen».
+- La foto del planning **ya llega bien por WhatsApp** (confirmado el 5 dic).
 - Los datos viven solo en el móvil: recordarle de vez en cuando que haga **copia de seguridad**.
+- Al eliminar a una persona se borran también sus puestos en plannings pasados (así funcionaba ya; no se ha cambiado).
 - El repo `control-operarios` tiene una copia antigua de la app genérica; no se usa.
