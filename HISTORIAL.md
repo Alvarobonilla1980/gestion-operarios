@@ -28,9 +28,9 @@ Resumen de lo que Álvaro ha pedido y de lo que se ha decidido, para seguir trab
     - Al **cambiar el nombre** de una persona se perdían sus **tareas manuales**.
     - Al renombrar o quitar un puesto no se actualizaba quién lo hace «solo 4 h».
     - Textos: «Falta 1 persona», «hay 1 disponible», «Diciembre de 2026».
+17. **Al eliminar a una persona, los días pasados se quedan como estaban** (lo eligió él). Solo se quita de hoy en adelante. Su nombre queda guardado aparte (`S.ops[nombre].gone`) para que los plannings antiguos lo sigan mostrando; no sale en el equipo ni en los refuerzos y se puede volver a añadir a alguien con ese nombre. Igual con «Olvidar» un refuerzo.
 
 ## Pendiente o a vigilar
 - La foto del planning **ya llega bien por WhatsApp** (confirmado el 5 dic).
 - Los datos viven solo en el móvil: recordarle de vez en cuando que haga **copia de seguridad**.
-- Al eliminar a una persona se borran también sus puestos en plannings pasados (así funcionaba ya; no se ha cambiado).
 - El repo `control-operarios` tiene una copia antigua de la app genérica; no se usa.

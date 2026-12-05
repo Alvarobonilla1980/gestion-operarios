@@ -618,7 +618,7 @@ ${bajaSec(o)}
 <section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h4 class="sl" style="margin:0">Horas que falta (médico, permiso…)</h4>${fa.length?fa.map(f=>`<div class="row sp"><span>${fs(f.d)} · ${f.h} h · ${esc(f.m)}</span><button class="chip" data-a="fDel" data-v="${n}|${f.d}|${f.h}|${esc(f.m)}">Quitar</button></div>`).join(""):'<span class="mu">Ninguna</span>'}<div class="row"><input type="date" id="sfd" value="${S.date}"><input type="number" id="sfh" min="0.5" step="0.5" placeholder="Horas" style="max-width:100px"></div><select id="sfm"><option>Médico</option><option>Permiso</option><option>Sindical</option><option>Otro</option></select><button class="btn p full" data-a="fAdd" data-v="${n}">Añadir horas</button></section>
 <section class="card pad row sp"><div><h4 class="sl" style="margin:0 0 4px">ERTE acumulado</h4><span class="mu">${e.v} voluntarios</span></div><div class="num">${e.n}<small>días</small></div></section>`;
 if(c.guest)h+=`<button class="btn full" data-a="gQuit" data-v="${n}">Quitar de hoy</button><p class="hint">Se queda guardado con sus puestos para otra vez. Para borrarlo del todo, usa «Olvidar» en el menú de refuerzos.</p>`;
-if(S.extra.includes(o))h+=`<button class="btn dg full" data-a="opDel" data-v="${n}">${SHEET.cd?"Pulsa otra vez para eliminar":"Eliminar operario"}</button>`;return h}
+if(S.extra.includes(o))h+=`<button class="btn dg full" data-a="opDel" data-v="${n}">${SHEET.cd?"Pulsa otra vez para eliminar":"Eliminar operario"}</button><p class="hint">Se quita del equipo y de los plannings desde hoy. Los días pasados se quedan como estaban.</p>`;return h}
 function shAvisos(){const w=warnList();return w.length?`<section class="card">${w.map(x=>`<div class="li">${ic("warn","mu")}<span class="lt" style="white-space:normal"><b style="white-space:normal;font-size:15px;font-weight:500">${esc(x.m)}</b>${x.p?`<small>${esc(x.p)}</small>`:""}</span></div>`).join("")}</section>`:'<div class="note ok"><span>Sin avisos. El planning cumple las reglas.</span></div>'}
 function shOut(){const g=outGroups(),L=[["erte","ERTE"],["baja","De baja"],["ap","Asuntos propios"],["fal","Faltan horas"],["turno","Otro turno"]].filter(([k])=>g[k].length);
 return L.length?L.map(([k,l])=>`<div><h4 class="sl">${l}</h4><section class="card">${g[k].map(o=>`<button class="li" data-a="person" data-v="${esc(o)}">${av(o)}<span class="lt"><b>${esc(o)}</b>${k==="fal"?`<small>${falt(o).map(f=>f.h+" h · "+esc(f.m)).join(", ")}</small>`:""}</span>${ic("chev","mu")}</button>`).join("")}</section></div>`).join(""):'<div class="note ok"><span>Todo el equipo está disponible.</span></div>'}
@@ -682,7 +682,7 @@ function toast(t,u){const e=$("toast");e.innerHTML=esc(t)+(u?'<button class="tu"
 /* ---------- puestos: añadir, cambiar, ordenar, quitar ---------- */
 const cleanP=v=>String(v||"").replace(/[|]/g,"").replace(/\s+/g," ").trim().slice(0,40);
 function postRename(a,b,sh){const i=S.posts.indexOf(a);if(i<0)return;if(a!==b){S.posts[i]=b;Object.values(S.ops).forEach(c=>{if(c.posts)c.posts=c.posts.map(x=>x===a?b:x);if(c.p4)c.p4=c.p4.map(x=>x===a?b:x)});["fav","max","pref"].forEach(k=>S.rules[k].forEach(r=>{if(r.p===a)r.p=b}));S.sepP=S.sepP.map(x=>x===a?b:x);Object.values(S.days).forEach(d=>{if(d&&d[a]!==undefined){d[b]=d[a];delete d[a]}});S.pren=S.pren||{};const k=Object.keys(S.pren).find(k=>S.pren[k]===a)||a;S.pren[k]=b}S.short[i]=sh||(S.short[i]===a?b:S.short[i])||b}
-function dropOp(v){Object.values(S.days).forEach(d=>{if(d)Object.values(d).forEach(a=>{if(a&&a.partner===v)delete a.partner})});Object.values(S.tasks).forEach(T=>{if(T)delete T[v]})}
+function dropOp(v){const c=S.ops[v];if(c){c.gone=true;delete c.guest}Object.keys(S.days).forEach(d=>{const t=S.days[d];if(d<TODAY||!t)return;Object.keys(t).forEach(p=>{const a=t[p];if(!a)return;if(a.op===v)delete t[p];else if(a.partner===v)delete a.partner})});Object.keys(S.tasks).forEach(d=>{if(d>=TODAY&&S.tasks[d])delete S.tasks[d][v]});Object.keys(S.gd||{}).forEach(d=>{if(d>=TODAY&&Array.isArray(S.gd[d]))S.gd[d]=S.gd[d].filter(x=>x!==v)})}
 function postDel(v){const i=S.posts.indexOf(v);if(i<0)return;S.posts.splice(i,1);S.short.splice(i,1);Object.values(S.ops).forEach(c=>{if(c.posts)c.posts=c.posts.filter(x=>x!==v);if(c.p4)c.p4=c.p4.filter(x=>x!==v)});["fav","max","pref"].forEach(k=>S.rules[k]=S.rules[k].filter(r=>r.p!==v));S.sepP=S.sepP.filter(x=>x!==v);Object.values(S.days).forEach(d=>{if(d)delete d[v]})}
 let PE={};
 function shPostEd(){PE.who=PE.who||[];const isNew=!PE.p,i=isNew?-1:POSTS.indexOf(PE.p),ppl=[...TEAM_()];
@@ -772,7 +772,7 @@ bajaMode:v=>{SHEET.bm=v},
 eqSave:()=>{S.lider=$("eql").value.trim().slice(0,40);S.zona=$("eqz").value.trim().slice(0,30);S.area=$("eqa").value.trim().slice(0,40);MORE=null;toast("Guardado")},
 fotoDel:v=>{if(S.ops[v]){delete S.ops[v].foto;delete PHC[v]}toast("Foto quitada")},
 rename:v=>{const o=v,n=($("rnm").value||"").trim().replace(/[|]/g," ").replace(/\s+/g," ");if(!n){toast("Escribe el nombre");return 1}if(BADN.includes(n)){toast("Ese nombre no se puede usar");return 1}if(n===o)return 1;
-if(Object.keys(S.ops).some(x=>x!==o&&x.toLowerCase()===n.toLowerCase())){toast("Ya hay alguien con ese nombre");return 1}
+if(Object.keys(S.ops).some(x=>x!==o&&!S.ops[x].gone&&x.toLowerCase()===n.toLowerCase())){toast("Ya hay alguien con ese nombre");return 1}
 const mp=x=>x===o?n:x,ma=a=>Array.isArray(a)?a.map(mp):a,key=orig(o),ent={};
 Object.keys(S.ops).forEach(k=>{ent[mp(k)]=S.ops[k]});S.ops=ent;
 const bi=BASE.indexOf(o);if(bi>=0){BASE[bi]=n;S.ren[key]=n}S.extra=ma(S.extra);S.rot=ma(S.rot);
@@ -809,11 +809,11 @@ refPost:v=>{REF.posts=REF.posts.includes(v)?REF.posts.filter(x=>x!==v):[...REF.p
 refAll:()=>{REF.posts=[...POSTS]},refNone:()=>{REF.posts=[]},
 refAdd:v=>{S.gd[S.date]=[...new Set([...(S.gd[S.date]||[]),v])];OPS=mkOPS();SHEET=null;toast(v+" añadido hoy")},
 refDo:()=>{const n=($("rn").value||"").trim().replace(/[|]/g,"");REF.name=n;if(!n){REF.err="Escribe el nombre.";return}if(BADN.includes(n)){REF.err="Ese nombre no se puede usar.";return}
-if(TEAM().some(x=>x.toLowerCase()===n.toLowerCase())||Object.keys(S.ops).some(x=>x.toLowerCase()===n.toLowerCase())){REF.err="Ese nombre ya existe. Si ya lo guardaste, tócalo en «Ya guardados».";return}
+if(TEAM().some(x=>x.toLowerCase()===n.toLowerCase())||Object.keys(S.ops).some(x=>!S.ops[x].gone&&x.toLowerCase()===n.toLowerCase())){REF.err="Ese nombre ya existe. Si ya lo guardaste, tócalo en «Ya guardados».";return}
 if(!REF.posts.length){REF.err="Marca al menos un puesto que sepa hacer.";return}REF.err="";
 S.ops[n]={st:"ok",turno:"",posts:[...REF.posts],ap:[],falta:[],base:0,basev:0,bajas:[],guest:true};S.gd[S.date]=[...(S.gd[S.date]||[]),n];OPS=mkOPS();SHEET=null;toast(n+" añadido hoy y guardado")},
 gQuit:v=>{S.gd[S.date]=(S.gd[S.date]||[]).filter(x=>x!==v);if(!S.conf[S.date]){const t=day(S.date);POSTS.forEach(p=>{const a=t[p];if(!a)return;if(a.op===v)delete t[p];else if(a.partner===v)delete a.partner})}OPS=mkOPS();SHEET=null;toast(v+" quitado de hoy")},
-refForget:v=>{if(SHEET.cd!==v){SHEET.cd=v;return}Object.keys(S.gd).forEach(d=>S.gd[d]=S.gd[d].filter(x=>x!==v));Object.keys(S.days).forEach(d=>POSTS.forEach(p=>{const a=S.days[d][p];if(a&&a.op===v)delete S.days[d][p]}));delete S.ops[v];dropOp(v);OPS=mkOPS();SHEET.cd=null;toast("Olvidado")},
+refForget:v=>{if(SHEET.cd!==v){SHEET.cd=v;return}dropOp(v);OPS=mkOPS();SHEET.cd=null;toast("Olvidado")},
 rlSepDel:v=>{S.rules.sep.splice(+v,1)},
 rlSepAdd:()=>{const a=$("rsa").value,b=$("rsb").value;if(a===b){toast("Elige dos personas distintas");return 1}if(S.rules.sep.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a))){toast("Ya está");return 1}S.rules.sep.push({a,b})},
 rlFavDel:v=>{S.rules.fav.splice(+v,1)},
@@ -837,7 +837,7 @@ apAddP:()=>{const o=$("apo").value,d=$("apd").value;if(!d)return 1;const c=S.ops
 apDel:v=>{const[o,d]=sp(v);S.ops[o].ap=S.ops[o].ap.filter(x=>x!==d)},
 fAdd:v=>{const d=$("sfd").value,h=parseFloat($("sfh").value);if(!d||!(h>0)){toast("Pon el día y las horas");return 1}S.ops[v].falta.push({d,h,m:$("sfm").value})},
 fDel:v=>{const[o,d,h,m]=sp(v),f=S.ops[o].falta,i=f.findIndex(x=>x.d===d&&String(x.h)===h&&x.m===m);if(i>=0)f.splice(i,1)},
-opDel:v=>{if(!SHEET.cd){SHEET.cd=true;return}S.extra=S.extra.filter(x=>x!==v);{const bi=S.team.indexOf(v);if(bi>=0)S.team.splice(bi,1)}S.rot=S.rot.filter(x=>x!==v);["sep"].forEach(k=>S.rules[k]=S.rules[k].filter(r=>r.a!==v&&r.b!==v));["fav","max","pref"].forEach(k=>S.rules[k]=S.rules[k].filter(r=>r.o!==v));OPS=mkOPS();delete S.ops[v];Object.values(S.days).forEach(d=>POSTS.forEach(p=>{if(d[p]&&d[p].op===v)delete d[p]}));dropOp(v);SHEET=null},
+opDel:v=>{if(!SHEET.cd){SHEET.cd=true;return}S.extra=S.extra.filter(x=>x!==v);{const bi=S.team.indexOf(v);if(bi>=0)S.team.splice(bi,1)}S.rot=S.rot.filter(x=>x!==v);["sep"].forEach(k=>S.rules[k]=S.rules[k].filter(r=>r.a!==v&&r.b!==v));["fav","max","pref"].forEach(k=>S.rules[k]=S.rules[k].filter(r=>r.o!==v));dropOp(v);OPS=mkOPS();SHEET=null},
 addTurno:v=>{ADD.turno=v},addPost:v=>{ADD.posts=ADD.posts.includes(v)?ADD.posts.filter(x=>x!==v):[...ADD.posts,v]},
 addDo:()=>{const n=$("nn").value.trim().replace(/[|]/g,"");ADD.name=n;if(!n){ADD.err="Escribe el nombre.";return}if(BADN.includes(n)){ADD.err="Ese nombre no se puede usar.";return}if(OPS.some(x=>x.toLowerCase()===n.toLowerCase())){ADD.err="Ese nombre ya existe.";return}
 S.extra.push(n);OPS=mkOPS();S.ops[n]={st:"ok",turno:ADD.turno,posts:[...ADD.posts],ap:[],falta:[],base:0,basev:0,bajas:[]};SHEET={t:"person",o:n};toast("Operario añadido")},
