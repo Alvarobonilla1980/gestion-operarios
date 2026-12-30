@@ -1,16 +1,17 @@
 // Planning de Equipo: funcionamiento sin conexión.
 // Sube VERSION cada vez que cambies index.html para que los móviles cojan la nueva versión.
-const VERSION = "operarios-v29";
+const VERSION = "operarios-v30";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
+// Solo se borran las versiones viejas de esta app: las demás apps de Álvaro comparten la misma dirección.
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith("operarios-") && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
